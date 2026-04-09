@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -eu
+trap '' PIPE
+
+header() { printf '\n\033[1;34m=== %s ===\033[0m\n' "$*"; }
+
+header "CHURN HOTSPOTS (most-changed files, last year)"
+git log --format=format: --name-only --since="1 year ago" \
+  | sort | uniq -c | sort -nr | head -20
+
+header "BUS FACTOR (contributors by commit count)"
+git shortlog HEAD -sn --no-merges
+
+header "ACTIVE CONTRIBUTORS (last 6 months)"
+git shortlog HEAD -sn --no-merges --since="6 months ago"
+
+header "BUG CLUSTERS (files in fix/bug commits)"
+git log -i -E --grep="fix|bug|broken" --name-only --format='' \
+  | sort | uniq -c | sort -nr | head -20
+
+header "VELOCITY (commits per month)"
+git log --format='%ad' --date=format:'%Y-%m' | sort | uniq -c
+
+header "CRISIS PATTERNS (reverts/hotfixes, last year)"
+git log --oneline --since="1 year ago" \
+  | grep -iE 'revert|hotfix|emergency|rollback' || echo "(none found)"
